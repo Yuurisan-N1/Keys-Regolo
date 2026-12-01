@@ -1,4 +1,5 @@
 use crate::support::consts::app::APIKEY_FILE;
+use crate::support::log::format::unit_word;
 use std::path::Path;
 
 use crate::ledger::{keys, rows};
@@ -22,7 +23,10 @@ pub fn run(data: &Path, root: &Path) {
         .map(|k| k.len())
         .unwrap_or(0);
     lg(&format!("Stored keys in apikey.txt number {}", stored));
-    lg(&format!("Account lines in data.txt number {}", lines.len()));
+    lg(&format!(
+        "Account {} in data.txt were found",
+        unit_word(lines.len(), "line")
+    ));
     lg(&format!(
         "Account lines without a password number {}",
         missing
