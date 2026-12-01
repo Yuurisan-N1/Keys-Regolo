@@ -1,0 +1,34 @@
+REGOLO BOT - HOWTO
+
+1. Install Rust
+Install the stable toolchain from https://rustup.rs then restart the terminal.
+Verify with cargo --version.
+
+2. Fill the data files
+data.txt holds one Gmail account per line as email|password.
+The password field is optional. When it is empty the bot generates one and writes it
+back into the same line before any request is sent.
+proxy.txt holds one proxy per line. An empty file means a direct connection.
+config.json holds settings.sleep_seconds and is read at runtime.
+
+3. Build
+Run cargo build --release or use make release.
+
+4. Run
+Run ./target/release/regolo-bot run for one pass.
+Run ./run.sh loop for continuous cycles.
+When the bot asks for a verification link, paste the exact link from the email.
+
+5. Proxy
+Set proxy.txt with one http proxy per line. Rotation is round robin by account index.
+Proxy credentials are masked in every log line.
+
+6. Config
+Only settings.sleep_seconds is used. It defaults to 3600 seconds.
+
+7. Make commands
+make build, make run, make release, make start, make check, make fmt, make clean, make size.
+
+8. Output files
+apikey.txt caches one sk- key per line with no duplicates.
+session.json stores password, apikey and device identity for each email.
