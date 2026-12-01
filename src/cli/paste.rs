@@ -1,12 +1,13 @@
 use std::io::{self, Write};
 
-use crate::support::log::format::{mask_email, RESET, Y};
+use crate::support::log::format::{mask_email, Y};
+use crate::support::log::init::Z;
 
 pub fn ask_link(email: &str) -> String {
     let shown = mask_email(email);
     print!(
         "\r\x1b[2K{}{}Paste the verification link for account {}{}",
-        Y, RESET, shown, RESET
+        Y, Z, shown, Z
     );
     let _ = io::stdout().flush();
     let mut line = String::new();
