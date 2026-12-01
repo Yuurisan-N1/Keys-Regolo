@@ -1,11 +1,18 @@
 use std::path::PathBuf;
+use std::sync::atomic::AtomicU64;
+
+static CYCLE: AtomicU64 = AtomicU64::new(0);
+
+fn reason() -> String {
+    String::from("The configuration file could not be loaded for this run")
+}
 
 use crate::cli::{accounts, enroll, probe, selftest};
 use crate::support::banner::print_banner;
 use crate::support::cfg::schema::Config;
 use crate::support::consts::app::{APIKEY_FILE, CONFIG_FILE, DATA_FILE, PROXY_FILE, STATE_FILE};
 use crate::support::log::arm;
-use crate::support::log::{gap, lr};
+use crate::support::log::{gap, lr, ly};
 
 pub async fn run() {
     arm();
@@ -14,8 +21,8 @@ pub async fn run() {
     let root = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let config = match Config::load(&root.join(CONFIG_FILE)) {
         Ok(config) => config,
-        Err(err) => {
-            lr(&err.to_string());
+        Err(_) => {
+            lr(&reason());
             return;
         }
     };
@@ -29,10 +36,12 @@ pub async fn run() {
     match command.as_str() {
         "" | "run" | "once" => accounts::run_once(&data, &proxy, &state, &apikey).await,
         "loop" => loop {
+            CYCLE.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let number = CYCLE.load(std::sync::atomic::Ordering::SeqCst);
+            ly(&format!("Starting automation cycle number {}", number));
             accounts::run_once(&data, &proxy, &state, &apikey).await;
             let seconds = config.settings.sleep_seconds;
-            crate::support::log::status(&format!("Next cycle starts in {} seconds", seconds));
-            tokio::time::sleep(std::time::Duration::from_secs(seconds)).await;
+            crate::support::log::format::countdown(seconds, "Next cycle starts in").await;
         },
         "enroll" => enroll::run(&data, &root),
         "probe" => probe::run(&proxy),
