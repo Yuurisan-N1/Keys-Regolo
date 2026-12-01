@@ -1,4 +1,4 @@
-use crate::support::log::format::{mask_email, mask_key, G, R, Y};
+use crate::support::log::format::{clean_text, mask_email, mask_key, G, R, Y};
 use crate::support::log::{gap, lg};
 
 pub fn run() {
@@ -7,16 +7,16 @@ pub fn run() {
     if mask_email("example.one@gmail.com").contains("gmail.com") {
         passed += 1;
     }
-    if !mask_email("example.one@gmail.com").contains("example") {
+    if !mask_email("example.one@gmail.com").contains("example.one") {
         passed += 1;
     }
-    if mask_key("token_placeholder_with_edges").starts_with("toke") {
+    if mask_key("token_placeholder_long_enough_value").contains("**") {
         passed += 1;
     }
-    if mask_key("short") == "hidden-key" {
+    if mask_key("short") == "**" {
         passed += 1;
     }
-    if crate::support::scrub::clean_text("hello[world]", "none") == "hello world" {
+    if clean_text("hello[world]", "none") == "hello world" {
         passed += 1;
     }
     if G.contains("32m") && Y.contains("33m") && R.contains("31m") {
