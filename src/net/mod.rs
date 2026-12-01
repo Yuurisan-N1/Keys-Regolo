@@ -1,4 +1,3 @@
-pub mod client;
+pub mod bridge;
 pub mod egress;
-pub mod gate;
 pub mod proxy;
