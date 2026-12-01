@@ -10,15 +10,35 @@ pub struct Bridge {
 }
 
 impl Bridge {
-    pub fn start() -> AppResult<Self> {
-        let mut child = Command::new("python3")
-            .arg("tools/http_bridge.py")
-            .current_dir(std::env::current_dir().map_err(|e| AppError::storage(e.to_string()))?)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| AppError::storage(format!("curl_cffi bridge could not start: {}", e)))?;
+    pub fn start(proxy: Option<&str>) -> AppResult<Self> {
+        let candidates = ["python", "python3"];
+        let mut spawned = None;
+        let mut last_error = String::new();
+        for name in candidates {
+            match Command::new(name)
+                .arg("tools/http_bridge.py")
+                .current_dir(std::env::current_dir().map_err(|e| AppError::storage(e.to_string()))?)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+            {
+                Ok(child) => {
+                    spawned = Some(child);
+                    break;
+                }
+                Err(err) => {
+                    last_error = err.to_string();
+                }
+            }
+        }
+        let mut child = spawned.ok_or_else(|| {
+            AppError::storage(format!(
+                "Python was not found on this system {}",
+                last_error
+            ))
+        })?;
+
         let stdin = child
             .stdin
             .take()
@@ -27,11 +47,13 @@ impl Bridge {
             .stdout
             .take()
             .ok_or_else(|| AppError::storage("bridge stdout missing"))?;
-        Ok(Self {
+        let mut bridge = Self {
             child,
             stdin,
             stdout: BufReader::new(stdout),
-        })
+        };
+        bridge.call(serde_json::json!({"op": "new", "proxy": proxy}))?;
+        Ok(bridge)
     }
 
     pub fn call(&mut self, request: serde_json::Value) -> AppResult<serde_json::Value> {
