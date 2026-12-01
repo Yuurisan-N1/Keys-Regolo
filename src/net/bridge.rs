@@ -11,7 +11,11 @@ pub struct Bridge {
 
 impl Bridge {
     pub fn start(proxy: Option<&str>) -> AppResult<Self> {
-        let candidates = ["python", "python3"];
+        let candidates = if cfg!(windows) {
+            vec!["py", "python", "python3"]
+        } else {
+            vec!["python", "python3"]
+        };
         let mut spawned = None;
         let mut last_error = String::new();
         for name in candidates {
