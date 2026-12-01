@@ -8,7 +8,6 @@ dist
 *.env
 !.env.example
 tools/
-data.txt
 apikey.txt
 session.json
 src/challenge/
