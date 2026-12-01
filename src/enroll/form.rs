@@ -1,9 +1,7 @@
-use crate::challenge::altcha::Altcha;
-
 #[derive(Debug, Clone)]
 pub struct RegisterForm {
     pub action: String,
-    pub altcha: Altcha,
+    pub altcha: serde_json::Value,
 }
 
 impl RegisterForm {
@@ -15,7 +13,7 @@ impl RegisterForm {
         let form_end = body[form_start..].find("</form>")? + form_start;
         let form = &body[form_start..form_end];
         let action = extract_attr(form, "action")?;
-        let altcha = Altcha::from_html(form)?;
+        let altcha = parse_altcha(form)?;
         Some(Self { action, altcha })
     }
 }
@@ -25,6 +23,17 @@ pub fn extract_attr(fragment: &str, name: &str) -> Option<String> {
     let start = fragment.find(&needle)? + needle.len();
     let end = fragment[start..].find('"')? + start;
     Some(fragment[start..end].replace("&amp;", "&"))
+}
+
+fn parse_altcha(form: &str) -> Option<serde_json::Value> {
+    let marker = "challenge='";
+    let start = form.find(marker)? + marker.len();
+    let end = form[start..].find('\'')? + start;
+    let raw = form[start..end]
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&");
+    serde_json::from_str(&raw).ok()
 }
 
 #[cfg(test)]
