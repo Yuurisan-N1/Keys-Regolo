@@ -7,8 +7,6 @@ dist
 .env.local
 *.env
 !.env.example
-tools/
-apikey.txt
 session.json
 src/challenge/
 src/cli/accounts.rs
