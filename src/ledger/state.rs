@@ -31,7 +31,7 @@ pub fn load(path: &Path) -> AppResult<State> {
     if text.trim().is_empty() {
         return Ok(BTreeMap::new());
     }
-    serde_json::from_str(&text).map_err(|_| AppError::storage("session.json is not valid json"))
+    Ok(serde_json::from_str(&text).unwrap_or_else(|_| BTreeMap::new()))
 }
 
 pub fn save(path: &Path, state: &State) -> AppResult<()> {
